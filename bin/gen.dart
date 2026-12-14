@@ -31,7 +31,7 @@ void main(List<String> args) {
     exit(1);
   }
 
-  final icuRegex = RegExp(r'\{(\w+),\s*(plural|select|selectordinal)[^}]*\}');
+  final icuRegex = RegExp(r'\{(\w+),\s*(plural|select|selectordinal|date|time)[^}]*\}');
   final simplePlaceholderRegex = RegExp(r'\{(\w+)\}');
   final icuBlockRegex = RegExp(r'\{(\w+),\s*(plural|select|selectordinal),((?:[^{}]|\{[^{}]*\})*)\}');
 
@@ -65,7 +65,11 @@ void main(List<String> args) {
       }
     }
 
-    placeholdersMap[key] = placeholders.toList();
+    final metadata = arbJson['@$key'];
+    final declared = metadata is Map && metadata['placeholders'] is Map
+        ? (metadata['placeholders'] as Map).keys.cast<String>().toList()
+        : <String>[];
+    placeholdersMap[key] = [...declared, ...placeholders.where((p) => !declared.contains(p))];
   }
 
   final buffer = StringBuffer();
